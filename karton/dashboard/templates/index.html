@@ -56,7 +56,7 @@
           {% endfor %}
         </td>
         <td>
-          {% set length = queue.pending_tasks | length %}
+          {% set length = queue.pending_task_uids | length %}
           {% if length == 0 %}
           <span class="badge bg-success">{{length}}</span>
           {% elif length < 25 %}
@@ -66,7 +66,7 @@
           {% endif %}
         </td>
         <td>
-          {% set length = queue.crashed_tasks | length %}
+          {% set length = queue.crashed_task_uids | length %}
           {% set url = url_for('dashboard.get_crashed_queue', queue_name=queue_name) %}
           {% set badgeClass = "bg-success" if length == 0 else "bg-danger" %}
           <span class="badge {{badgeClass}}">
