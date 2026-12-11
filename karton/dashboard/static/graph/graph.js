@@ -1,7 +1,7 @@
-var dom = document.getElementById("graph-container");
-var myChart = echarts.init(dom);
-var allNodes;
-var isLabelsHidden = false;
+let dom = document.getElementById("graph-container");
+let myChart = echarts.init(dom);
+let allNodes;
+let isLabelsHidden = false;
 
 const sideMenu = document.querySelector(".side-menu");
 const nameEl = sideMenu.querySelector(".name");
@@ -53,7 +53,7 @@ fetch(dom.getAttribute('data-generate-url'))
     myChart.hideLoading();
     myChart.resize();
 
-    var graph = echarts.dataTool.gexf.parse(raw_graph);
+    let graph = echarts.dataTool.gexf.parse(raw_graph);
     allNodes = arrayToObject(graph.nodes);
 
     option = {
@@ -160,9 +160,6 @@ fetch(dom.getAttribute('data-generate-url'))
   });
 
 myChart.on("dataZoom", function (params) {
-  var start = params.batch[0].start;
-  var end = params.batch[0].end;
-
   if (
     myChart.getOption().series[0].zoom <= 0.1 &&
     myChart.getOption().series[0].zoom != 1 &&
