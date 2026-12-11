@@ -1,9 +1,27 @@
-var dom = document.getElementById("graph-container");
-var myChart = echarts.init(dom);
-var app = {};
-var allNodes;
-var nodeData = {};
-var isLabelsHidden = false;
+let dom = document.getElementById("graph-container");
+let myChart = echarts.init(dom);
+let allNodes;
+let isLabelsHidden = false;
+
+const sideMenu = document.querySelector(".side-menu");
+const nameEl = sideMenu.querySelector(".name");
+const versionEl = sideMenu.querySelector(".version");
+const aboutEl = sideMenu.querySelector(".about");
+
+function quickElement(tagName, properties){
+  const element = document.createElement(tagName);
+
+  // since we cannot set the property directly we need to handle it this way
+  if(properties.hasOwnProperty("classList")){
+    for(const item of properties["classList"]){
+      element.classList.add(item);
+    }
+    delete properties["classList"];
+  }
+
+  Object.assign(element, properties);
+  return element;
+}
 
 const attr = {
   version: "0",
@@ -24,131 +42,124 @@ window.onresize = function() {
   myChart.resize();
 };
 
-option = null;
-myChart.showLoading('default', loadingOpts);
-$.get(dom.getAttribute('data-generate-url'), function(raw_graph) {
-  myChart.hideLoading();
-  myChart.resize();
-
-  var graph = echarts.dataTool.gexf.parse(raw_graph);
-  allNodes = arrayToObject(graph.nodes);
-
-  option = {
-    title: {
-      top: "bottom",
-      left: "right",
-    },
-    feature: {
-      magicType: {
-        type: ["line", "bar", "stack", "tiled"],
-      },
-    },
-    tooltip: {
-      formatter: function (params) {
-        if (params.dataType == "node") {
-          var nodeDescColor = "#3399F3";
-          var colorSpan =
-            '<span style="display:inline-block;margin-left:5px;border-radius:10px;width:9px;height:9px;background-color:' +
-            nodeDescColor +
-            '"></span>';
-          // is node
-          res = params.data.id + colorSpan;
-        } else if (params.dataType == "edge") {
-          // is edge
-          res =
-            allNodes[params.data.source].name +
-            " → " +
-            allNodes[params.data.target].name;
-        }
-        return res;
-      },
-    },
-    legend: [],
-    animation: true,
-    animationDuration: 1500,
-    scaleLimit: {},
-    animationEasingUpdate: "quinticInOut",
-    dataZoom: [
-      {
-        type: "inside",
-      },
-      {
-        type: "inside",
-      },
-    ],
-    xAxis: {
-      show: false,
-      scale: true,
-      silent: true,
-      type: "value",
-    },
-    yAxis: {
-      show: false,
-      scale: true,
-      silent: true,
-      type: "value",
-    },
-
-    series: [
-      {
-        name: "Karton map",
-        type: "graph",
-        layout: "force",
-        force: {
-          initLayout: "circular",
-          edgeLength: 1700,
-          repulsion: 150000,
-          gravity: 0.2,
-        },
-        zoom: 0.1,
-        edgeSymbol: ["circle", "arrow"],
-        edgeSymbolSize: [4, 9],
-        data: graph.nodes,
-        links: graph.links,
-        roam: true,
-        draggable: true,
-        itemStyle: {
-          normal: {
-            borderColor: "#fff",
-            borderWidth: 1,
-            shadowBlur: 10,
-            shadowColor: "rgba(0, 0, 0, 0.3)",
-          },
-        },
-        labelLayout: {
-          hideOverlap: true
-        },
-        label: {
-          position: "outside",
-          show: true,
-          formatter: "{b}",
-        },
-        lineStyle: {
-          color: "source",
-          curveness: 0.05,
-          width: 2,
-        },
-        emphasis: {
-          lineStyle: {
-            width: 4,
-          },
-          focus: 'adjacency',
-        },
-      },
-    ],
-  };
-
-  myChart.setOption(option);
-});
-
-if (option && typeof option === "object") {
-  myChart.setOption(option, true);
+function slideMenu(left) {
+  sideMenu.style.left = left + "px";
 }
 
-myChart.on("dataZoom", function (params) {
-  var start = params.batch[0].start;
-  var end = params.batch[0].end;
+myChart.showLoading('default', loadingOpts);
+fetch(dom.getAttribute('data-generate-url'))
+  .then((res) => res.text())
+  .then((raw_graph) => {
+    myChart.hideLoading();
+    myChart.resize();
 
+    let graph = echarts.dataTool.gexf.parse(raw_graph);
+    allNodes = arrayToObject(graph.nodes);
+
+    option = {
+      title: {
+        top: "bottom",
+        left: "right",
+      },
+      feature: {
+        magicType: {
+          type: ["line", "bar", "stack", "tiled"],
+        },
+      },
+      tooltip: {
+        renderMode: "richText",
+        formatter: function (params) {
+          if (params.dataType === "node") {
+            return params.data.id;
+          }
+          if (params.dataType === "edge") {
+            return (
+              allNodes[params.data.source].name +
+              " → " +
+              allNodes[params.data.target].name
+            );
+          }
+        },
+      },
+      legend: [],
+      animation: true,
+      animationDuration: 1500,
+      scaleLimit: {},
+      animationEasingUpdate: "quinticInOut",
+      dataZoom: [
+        {
+          type: "inside",
+        },
+        {
+          type: "inside",
+        },
+      ],
+      xAxis: {
+        show: false,
+        scale: true,
+        silent: true,
+        type: "value",
+      },
+      yAxis: {
+        show: false,
+        scale: true,
+        silent: true,
+        type: "value",
+      },
+
+      series: [
+        {
+          name: "Karton map",
+          type: "graph",
+          layout: "force",
+          force: {
+            initLayout: "circular",
+            edgeLength: 1700,
+            repulsion: 150000,
+            gravity: 0.2,
+          },
+          zoom: 0.1,
+          edgeSymbol: ["circle", "arrow"],
+          edgeSymbolSize: [4, 9],
+          data: graph.nodes,
+          links: graph.links,
+          roam: true,
+          draggable: true,
+          itemStyle: {
+            normal: {
+              borderColor: "#fff",
+              borderWidth: 1,
+              shadowBlur: 10,
+              shadowColor: "rgba(0, 0, 0, 0.3)",
+            },
+          },
+          labelLayout: {
+            hideOverlap: true
+          },
+          label: {
+            position: "outside",
+            show: true,
+            formatter: "{b}",
+          },
+          lineStyle: {
+            color: "source",
+            curveness: 0.05,
+            width: 2,
+          },
+          emphasis: {
+            lineStyle: {
+              width: 4,
+            },
+            focus: 'adjacency',
+          },
+        },
+      ],
+    };
+
+    myChart.setOption(option);
+  });
+
+myChart.on("dataZoom", function (params) {
   if (
     myChart.getOption().series[0].zoom <= 0.1 &&
     myChart.getOption().series[0].zoom != 1 &&
@@ -209,55 +220,45 @@ myChart.on("mousemove", (params) => {
   }
 });
 
-$("#graph-container").click(function () {
-  var $lefty = $(".side-menu");
-  $lefty.animate({
-    left: -300,
-  });
-
+dom.addEventListener("click", () => {
+  slideMenu(-300);
   clearWindow();
 });
 
 function showInformation(node, color) {
   clearWindow();
 
-  var $lefty = $(".side-menu");
-  $lefty.name = $lefty.find(".name");
-  $lefty.version = $lefty.find(".version");
-  $lefty.about = $lefty.find(".about");
-
-  $lefty.name.html("<b>Name: </b>" + node.name);
+  nameEl.replaceChildren(
+    quickElement("b", { textContent: "Name: " }),
+    node.name
+  );
 
   if (node.hasOwnProperty("attributes") && node.attributes != null) {
     if (
       attr.version in node.attributes &&
       node.attributes[attr.version] != "none"
     ) {
-      $lefty.version.html(
-        "<b>Version: </b>" + node.attributes[attr.version] + "<br/>"
+      versionEl.replaceChildren(
+        quickElement("b", { textContent: "Version: " }),
+        node.attributes[attr.version],
+        quickElement("br", {})
       );
     }
 
     if (attr.info in node.attributes && node.attributes[attr.info] != "none") {
-      spacesRemoved = node.attributes[attr.info].replace(/  +/g, "");
-      sanitized = DOMPurify.sanitize(spacesRemoved);
-      $lefty.about.html(marked.parse(sanitized));
+      const about = DOMPurify.sanitize(
+        marked.parse(node.attributes[attr.info].replace(/  +/g, "")),
+        { RETURN_DOM_FRAGMENT: true }
+      );
+      aboutEl.replaceChildren(about);
     }
   }
 
-  $lefty.animate({
-    left: 0,
-  });
+  slideMenu(0);
 }
 
 function clearWindow() {
-  var $lefty = $(".side-menu");
-
-  $lefty.name = $lefty.find(".name");
-  $lefty.version = $lefty.find(".version");
-  $lefty.about = $lefty.find(".about");
-
-  $lefty.name.html("");
-  $lefty.version.html("");
-  $lefty.about.html("");
+  nameEl.replaceChildren();
+  versionEl.replaceChildren();
+  aboutEl.replaceChildren();
 }
