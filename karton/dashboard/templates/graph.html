@@ -2,23 +2,10 @@
 {% block content %}
 <div class="bs-component">
   <link rel="stylesheet" href="{{ url_for('dashboard.static', path='graph/style.css') }}">
-  <script
-    type="text/javascript"
-    src="https://code.jquery.com/jquery-3.4.1.min.js"
-    integrity="sha256-CSXorXvZcTkaix6Yvo6HppcZGetbYMGWSFlBw8HfCJo="
-    crossorigin="anonymous"></script>
-  <script
-    type="text/javascript"
-    src="https://cdnjs.cloudflare.com/ajax/libs/echarts/5.3.2/echarts.min.js"></script>
-  <script
-    type="text/javascript"
-    src="https://cdnjs.cloudflare.com/ajax/libs/echarts/5.3.2/extension/dataTool.min.js"></script>
-  <script
-    type="text/javascript"
-    src="https://cdnjs.cloudflare.com/ajax/libs/marked/4.0.15/marked.min.js"></script>
-  <script
-    type="text/javascript"
-    src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/2.3.6/purify.min.js"></script>
+  <script type="text/javascript" src="{{ url_for('dashboard.static', path='vendor/echarts.min.js') }}"></script>
+  <script type="text/javascript" src="{{ url_for('dashboard.static', path='vendor/dataTool.min.js') }}"></script>
+  <script type="text/javascript" src="{{ url_for('dashboard.static', path='vendor/marked.min.js') }}"></script>
+  <script type="text/javascript" src="{{ url_for('dashboard.static', path='vendor/purify.min.js') }}"></script>
 
   <div class="menu-hover">
     <div class="side-menu">
