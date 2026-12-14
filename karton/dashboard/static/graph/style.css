@@ -10,6 +10,7 @@ body {
   top: 65px;
   padding: 10px;
   position: absolute;
+  transition: left 0.4s;
   width: 230px;
   color: #fff;
   background-color: rgb(42, 67, 92);
