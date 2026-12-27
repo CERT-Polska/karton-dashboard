@@ -3,6 +3,11 @@
 {% block content %}
 <div class="bs-component" style="padding-top: 10px">
   <h3 class="text-center">queue {{ name }}</h3>
+  {% if queue.bind|is_tombstone %}
+  <div class="alert alert-dark" role="alert">
+    This queue has been deleted. It doesn't receive new tasks and its queued tasks will be discarded.
+  </div>
+  {% endif %}
   <dl class="row">
     <dt class="col-3">Description</dt>
     <dd class="col-9">
@@ -40,7 +45,9 @@
     </dd>
     <dt class="col-3">Queue persistence</dt>
     <dd class="col-9">
-      {% if queue.bind.persistent %}
+      {% if queue.bind|is_tombstone %}
+      <span class="badge bg-dark">deleted</span>
+      {% elif queue.bind.persistent %}
       <span class="badge bg-success">yes</span>
       {% else %}
       <span class="badge bg-danger">no</span>

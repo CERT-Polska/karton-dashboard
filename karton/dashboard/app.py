@@ -28,7 +28,7 @@ from flask import (
 from flask.typing import ResponseReturnValue
 from flask.wrappers import Response
 from karton.core import RemoteResource
-from karton.core.backend.base import KartonExternalServiceInfo
+from karton.core.backend.base import KartonBind, KartonExternalServiceInfo
 from karton.core.base import KartonBase
 from karton.core.inspect import KartonAnalysis, KartonQueue, KartonState
 from karton.core.task import Task, TaskData, TaskPriority, TaskState
@@ -234,6 +234,20 @@ def pretty_delta(dt: datetime) -> str:
         return f"{minutes_diff} minutes ago"
     hours_diff = minutes_diff // 60
     return f"{hours_diff} hours ago"
+
+
+@app.template_filter("is_tombstone")
+def is_tombstone(bind: KartonBind) -> bool:
+    """
+    Detect a queue-deletion tombstone emitted by karton-core
+    (:py:func:`karton.core.backend.base.make_tombstone_bind`, put in place of
+    the regular bind by ``mark_bind_for_deletion``): a non-persistent bind
+    with no filters.
+
+    Tombstoned queues don't receive new tasks and are eventually removed
+    by Karton System garbage collector along with their remaining tasks.
+    """
+    return not bind.persistent and not bind.filters
 
 
 @app.template_filter("render_description")
