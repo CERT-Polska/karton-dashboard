@@ -212,6 +212,36 @@ myChart.on(
   }
 );
 
+const hoverDelay = 150;
+let hoverTimer;
+let highlightedItem;
+
+function clearHover() {
+  clearTimeout(hoverTimer);
+  if (highlightedItem) {
+    myChart.dispatchAction({ type: "downplay", ...highlightedItem });
+    highlightedItem = null;
+  }
+}
+
+myChart.on("mouseover", ({ seriesIndex, dataType, dataIndex }) => {
+  clearHover();
+  if (dataType !== "node" && dataType !== "edge") {
+    return;
+  }
+
+  const item = { seriesIndex, dataType, dataIndex };
+  // Undo ECharts' automatic adjacency focus before the next frame.
+  myChart.dispatchAction({ type: "downplay", ...item });
+  hoverTimer = setTimeout(() => {
+    highlightedItem = item;
+    myChart.dispatchAction({ type: "highlight", ...item });
+  }, hoverDelay);
+});
+
+myChart.on("mouseout", clearHover);
+myChart.on("globalout", clearHover);
+
 myChart.on("mousemove", (params) => {
   if (params.dataType === "node") {
     myChart.getZr().setCursorStyle("pointer");
